@@ -5,6 +5,7 @@ import UsageOverTime from './components/UsageOverTime.vue'
 import TokenBreakdown from './components/TokenBreakdown.vue'
 import ModelBreakdown from './components/ModelBreakdown.vue'
 import CostByProject from './components/CostByProject.vue'
+import ToolUsage from './components/ToolUsage.vue'
 
 const summary = ref(null)
 const projects = ref([])
@@ -64,10 +65,16 @@ onMounted(async () => {
           </section>
         </div>
 
-        <section class="card full-width">
-          <h2 class="card-title">Cost by Project</h2>
-          <CostByProject :projects="projects" />
-        </section>
+        <div class="two-col">
+          <section class="card">
+            <h2 class="card-title">Cost by Project</h2>
+            <CostByProject :projects="projects" />
+          </section>
+          <section class="card">
+            <h2 class="card-title">Tool Usage</h2>
+            <ToolUsage />
+          </section>
+        </div>
       </template>
     </main>
   </div>

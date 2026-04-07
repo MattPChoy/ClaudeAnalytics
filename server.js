@@ -281,6 +281,31 @@ app.get('/api/projects', async (req, res) => {
   }
 })
 
+// ── API: tool use counts ─────────────────────────────────────────────────────
+app.get('/api/tools', async (req, res) => {
+  try {
+    const entries = await getAllEntries()
+    const tools = {}
+
+    for (const e of entries) {
+      const content = e.message?.content
+      if (!Array.isArray(content)) continue
+      for (const block of content) {
+        if (block.type === 'tool_use' && block.name) {
+          tools[block.name] = (tools[block.name] || 0) + 1
+        }
+      }
+    }
+
+    const result = Object.entries(tools)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+    res.json(result)
+  } catch (err) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
 // In production serve Vue app for all non-API routes
 if (!isDev) {
   app.get('*', (req, res) => {
