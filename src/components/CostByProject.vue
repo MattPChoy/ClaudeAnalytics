@@ -16,7 +16,6 @@ const props = defineProps({
   projects: { type: Array, required: true },
 })
 
-// Show top 15 projects by cost
 const top = computed(() => props.projects.slice(0, 15))
 
 const chartData = computed(() => ({
@@ -25,10 +24,11 @@ const chartData = computed(() => ({
     {
       label: 'Cost (USD)',
       data: top.value.map((p) => +p.cost.toFixed(2)),
-      backgroundColor: '#6366f1cc',
-      borderColor: '#6366f1',
+      backgroundColor: '#c9a84c44',
+      borderColor: '#c9a84c',
       borderWidth: 1,
-      borderRadius: 6,
+      borderRadius: 1,
+      borderSkipped: false,
     },
   ],
 }))
@@ -40,11 +40,15 @@ const chartOptions = computed(() => ({
   plugins: {
     legend: { display: false },
     tooltip: {
-      backgroundColor: '#1a1d27',
-      borderColor: '#2e3450',
+      backgroundColor: '#14130f',
+      borderColor: '#2a2720',
       borderWidth: 1,
-      titleColor: '#e2e8f0',
-      bodyColor: '#8892a4',
+      titleColor: '#f0e6d0',
+      bodyColor: '#a89f8d',
+      titleFont: { family: "'Outfit', sans-serif", weight: '500' },
+      bodyFont: { family: "'JetBrains Mono', monospace", size: 11 },
+      padding: 12,
+      cornerRadius: 2,
       callbacks: {
         title: (items) => {
           const proj = top.value[items[0].dataIndex]
@@ -65,19 +69,25 @@ const chartOptions = computed(() => ({
   scales: {
     x: {
       ticks: {
-        color: '#8892a4',
-        callback: (v) => '$' + Number(v).toFixed(2),
+        color: '#6b6357',
+        font: { family: "'JetBrains Mono', monospace", size: 10 },
+        callback: (v) => '$' + Number(v).toFixed(0),
       },
-      grid: { color: '#2e3450' },
+      grid: { color: '#1c1a15' },
+      border: { display: false },
     },
     y: {
-      ticks: { color: '#e2e8f0' },
+      ticks: {
+        color: '#a89f8d',
+        font: { family: "'Outfit', sans-serif", size: 12 },
+      },
       grid: { display: false },
+      border: { display: false },
     },
   },
 }))
 
-const chartHeight = computed(() => Math.max(200, top.value.length * 36))
+const chartHeight = computed(() => Math.max(200, top.value.length * 34))
 </script>
 
 <template>
@@ -95,7 +105,9 @@ const chartHeight = computed(() => Math.max(200, top.value.length * 36))
 
 .empty {
   text-align: center;
-  color: var(--text-muted);
+  color: var(--text-dim);
   padding: 24px 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
 }
 </style>

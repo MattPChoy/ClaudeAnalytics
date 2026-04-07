@@ -10,14 +10,14 @@ const props = defineProps({
 })
 
 const PALETTE = [
-  '#6366f1',
-  '#10b981',
-  '#f59e0b',
-  '#8b5cf6',
-  '#ef4444',
-  '#06b6d4',
-  '#ec4899',
-  '#84cc16',
+  '#c9a84c',
+  '#7a9a6e',
+  '#6e8294',
+  '#c47a4a',
+  '#b86b6b',
+  '#8a7ec8',
+  '#5a9a8a',
+  '#c4944a',
 ]
 
 function shortModelName(name) {
@@ -38,8 +38,9 @@ const chartData = computed(() => {
             (m.cache_read_input_tokens || 0)
         ),
         backgroundColor: models.map((_, i) => PALETTE[i % PALETTE.length]),
-        borderColor: '#1a1d27',
-        borderWidth: 2,
+        borderColor: '#14130f',
+        borderWidth: 3,
+        hoverBorderColor: '#14130f',
       },
     ],
   }
@@ -48,18 +49,28 @@ const chartData = computed(() => {
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: true,
-  cutout: '60%',
+  cutout: '55%',
   plugins: {
     legend: {
       position: 'bottom',
-      labels: { color: '#8892a4', padding: 16, boxWidth: 12 },
+      labels: {
+        color: '#6b6357',
+        padding: 16,
+        boxWidth: 10,
+        boxHeight: 10,
+        font: { family: "'Outfit', sans-serif", size: 12 },
+      },
     },
     tooltip: {
-      backgroundColor: '#1a1d27',
-      borderColor: '#2e3450',
+      backgroundColor: '#14130f',
+      borderColor: '#2a2720',
       borderWidth: 1,
-      titleColor: '#e2e8f0',
-      bodyColor: '#8892a4',
+      titleColor: '#f0e6d0',
+      bodyColor: '#a89f8d',
+      titleFont: { family: "'Outfit', sans-serif", weight: '500' },
+      bodyFont: { family: "'JetBrains Mono', monospace", size: 11 },
+      padding: 12,
+      cornerRadius: 2,
       callbacks: {
         label: (ctx) => {
           const total = ctx.dataset.data.reduce((a, b) => a + b, 0)
@@ -87,7 +98,7 @@ const chartOptions = {
 
 <style scoped>
 .chart-wrap {
-  max-width: 340px;
+  max-width: 320px;
   margin: 0 auto;
 }
 </style>

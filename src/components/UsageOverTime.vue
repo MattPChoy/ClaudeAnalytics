@@ -24,7 +24,6 @@ ChartJS.register(
   Filler
 )
 
-// ── URL state helpers ────────────────────────────────────────────────────────
 function getParam(key, fallback) {
   return new URLSearchParams(window.location.search).get(key) || fallback
 }
@@ -36,23 +35,22 @@ function setParams(updates) {
   window.history.replaceState(null, '', newUrl)
 }
 
-// ── State ────────────────────────────────────────────────────────────────────
 const timespan = ref(getParam('timespan', '24h'))
 const resolution = ref(getParam('resolution', '1h'))
 const refreshInterval = ref(Number(getParam('refresh', '0')))
 
 const timespanOptions = [
-  { value: '3h', label: '3 hours' },
-  { value: '24h', label: '1 day' },
-  { value: '7d', label: '7 days' },
-  { value: '30d', label: '30 days' },
-  { value: '1y', label: '1 year' },
+  { value: '3h', label: '3H' },
+  { value: '24h', label: '1D' },
+  { value: '7d', label: '7D' },
+  { value: '30d', label: '30D' },
+  { value: '1y', label: '1Y' },
 ]
 
 const resolutionOptions = [
-  { value: '1h', label: 'Hourly' },
-  { value: '1d', label: 'Daily' },
-  { value: '1w', label: 'Weekly' },
+  { value: '1h', label: 'Hour' },
+  { value: '1d', label: 'Day' },
+  { value: '1w', label: 'Week' },
 ]
 
 const refreshOptions = [
@@ -60,7 +58,6 @@ const refreshOptions = [
   { value: 30, label: '30s' },
   { value: 60, label: '1m' },
   { value: 300, label: '5m' },
-  { value: 600, label: '10m' },
 ]
 
 const chartData = ref(null)
@@ -68,10 +65,10 @@ const loading = ref(true)
 let refreshTimer = null
 
 const COLORS = {
-  input: '#6366f1',
-  output: '#10b981',
-  cache_read: '#f59e0b',
-  cache_creation: '#8b5cf6',
+  input: '#c9a84c',
+  output: '#7a9a6e',
+  cache_read: '#6e8294',
+  cache_creation: '#c47a4a',
 }
 
 function formatLabel(ts, res) {
@@ -94,40 +91,48 @@ async function loadData() {
       labels,
       datasets: [
         {
-          label: 'Input Tokens',
+          label: 'Input',
           data: buckets.map((b) => b.input_tokens),
           borderColor: COLORS.input,
-          backgroundColor: COLORS.input + '22',
+          backgroundColor: COLORS.input + '18',
           fill: true,
-          tension: 0.3,
-          pointRadius: 2,
+          tension: 0.35,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          borderWidth: 1.5,
         },
         {
-          label: 'Output Tokens',
+          label: 'Output',
           data: buckets.map((b) => b.output_tokens),
           borderColor: COLORS.output,
-          backgroundColor: COLORS.output + '22',
+          backgroundColor: COLORS.output + '18',
           fill: true,
-          tension: 0.3,
-          pointRadius: 2,
+          tension: 0.35,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          borderWidth: 1.5,
         },
         {
           label: 'Cache Read',
           data: buckets.map((b) => b.cache_read_input_tokens),
           borderColor: COLORS.cache_read,
-          backgroundColor: COLORS.cache_read + '22',
+          backgroundColor: COLORS.cache_read + '18',
           fill: true,
-          tension: 0.3,
-          pointRadius: 2,
+          tension: 0.35,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          borderWidth: 1.5,
         },
         {
-          label: 'Cache Creation',
+          label: 'Cache Write',
           data: buckets.map((b) => b.cache_creation_input_tokens),
           borderColor: COLORS.cache_creation,
-          backgroundColor: COLORS.cache_creation + '22',
+          backgroundColor: COLORS.cache_creation + '18',
           fill: true,
-          tension: 0.3,
-          pointRadius: 2,
+          tension: 0.35,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          borderWidth: 1.5,
         },
       ],
     }
@@ -150,14 +155,24 @@ const chartOptions = computed(() => ({
   interaction: { mode: 'index', intersect: false },
   plugins: {
     legend: {
-      labels: { color: '#8892a4', boxWidth: 12, padding: 16 },
+      labels: {
+        color: '#6b6357',
+        boxWidth: 10,
+        boxHeight: 2,
+        padding: 20,
+        font: { family: "'Outfit', sans-serif", size: 11 },
+      },
     },
     tooltip: {
-      backgroundColor: '#1a1d27',
-      borderColor: '#2e3450',
+      backgroundColor: '#14130f',
+      borderColor: '#2a2720',
       borderWidth: 1,
-      titleColor: '#e2e8f0',
-      bodyColor: '#8892a4',
+      titleColor: '#f0e6d0',
+      bodyColor: '#a89f8d',
+      titleFont: { family: "'Outfit', sans-serif", weight: '500' },
+      bodyFont: { family: "'JetBrains Mono', monospace", size: 11 },
+      padding: 12,
+      cornerRadius: 2,
       callbacks: {
         label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}`,
       },
@@ -165,15 +180,22 @@ const chartOptions = computed(() => ({
   },
   scales: {
     x: {
-      ticks: { color: '#8892a4', maxTicksLimit: 12 },
-      grid: { color: '#2e3450' },
+      ticks: {
+        color: '#6b6357',
+        maxTicksLimit: 12,
+        font: { family: "'JetBrains Mono', monospace", size: 10 },
+      },
+      grid: { color: '#1c1a15', lineWidth: 1 },
+      border: { color: '#2a2720' },
     },
     y: {
       ticks: {
-        color: '#8892a4',
+        color: '#6b6357',
+        font: { family: "'JetBrains Mono', monospace", size: 10 },
         callback: (v) => (v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v),
       },
-      grid: { color: '#2e3450' },
+      grid: { color: '#1c1a15', lineWidth: 1 },
+      border: { display: false },
     },
   },
 }))
@@ -204,13 +226,13 @@ onUnmounted(() => {
 <template>
   <div>
     <div class="controls">
-      <div class="control-group">
-        <span class="control-label">Timespan</span>
-        <div class="btn-group">
+      <div class="control-section">
+        <span class="control-label">Range</span>
+        <div class="pill-group">
           <button
             v-for="opt in timespanOptions"
             :key="opt.value"
-            class="btn"
+            class="pill"
             :class="{ active: timespan === opt.value }"
             @click="timespan = opt.value"
           >
@@ -218,13 +240,13 @@ onUnmounted(() => {
           </button>
         </div>
       </div>
-      <div class="control-group">
-        <span class="control-label">Resolution</span>
-        <div class="btn-group">
+      <div class="control-section">
+        <span class="control-label">Interval</span>
+        <div class="pill-group">
           <button
             v-for="opt in resolutionOptions"
             :key="opt.value"
-            class="btn"
+            class="pill"
             :class="{ active: resolution === opt.value }"
             @click="resolution = opt.value"
           >
@@ -232,13 +254,13 @@ onUnmounted(() => {
           </button>
         </div>
       </div>
-      <div class="control-group refresh-group">
-        <span class="control-label">Auto-refresh</span>
-        <div class="btn-group">
+      <div class="control-section push-right">
+        <span class="control-label">Live</span>
+        <div class="pill-group">
           <button
             v-for="opt in refreshOptions"
             :key="opt.value"
-            class="btn"
+            class="pill pill-sm"
             :class="{ active: refreshInterval === opt.value }"
             @click="refreshInterval = opt.value"
           >
@@ -247,18 +269,9 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
-    <div class="chart-wrap">
-      <div
-        v-if="loading"
-        class="loading"
-      >
-        Loading…
-      </div>
-      <Line
-        v-else-if="chartData"
-        :data="chartData"
-        :options="chartOptions"
-      />
+    <div class="chart-area">
+      <div v-if="loading" class="loading">...</div>
+      <Line v-else-if="chartData" :data="chartData" :options="chartOptions" />
     </div>
   </div>
 </template>
@@ -266,69 +279,79 @@ onUnmounted(() => {
 <style scoped>
 .controls {
   display: flex;
-  gap: 20px;
-  margin-bottom: 16px;
+  gap: 24px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
   align-items: center;
 }
 
-.control-group {
+.control-section {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.refresh-group {
+.push-right {
   margin-left: auto;
 }
 
 .control-label {
-  color: var(--text-muted);
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  color: var(--text-dim);
   white-space: nowrap;
 }
 
-.btn-group {
+.pill-group {
   display: flex;
-  gap: 4px;
-}
-
-.btn {
+  gap: 2px;
   background: var(--surface-2);
+  padding: 2px;
   border: 1px solid var(--border);
-  color: var(--text-muted);
-  border-radius: 6px;
-  padding: 4px 12px;
-  font-size: 12px;
+}
+
+.pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  padding: 4px 14px;
+  background: transparent;
+  color: var(--text-dim);
+  border: none;
   cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s,
-    border-color 0.15s;
-  white-space: nowrap;
+  transition: all 0.15s ease;
+  letter-spacing: 0.5px;
 }
 
-.btn:hover {
-  border-color: var(--accent);
-  color: var(--text);
+.pill-sm {
+  padding: 4px 10px;
 }
 
-.btn.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+.pill:hover {
+  color: var(--text-secondary);
 }
 
-.chart-wrap {
+.pill.active {
+  background: var(--surface-3);
+  color: var(--gold);
+  border: 1px solid var(--gold-dim);
+  margin: -1px;
+}
+
+.chart-area {
   position: relative;
   min-height: 180px;
 }
 
 .loading {
   text-align: center;
-  color: var(--text-muted);
-  padding: 40px 0;
+  color: var(--text-dim);
+  padding: 60px 0;
+  font-family: var(--font-mono);
+  letter-spacing: 4px;
+  animation: fadeIn 1s ease-in-out infinite alternate;
 }
 </style>

@@ -32,7 +32,6 @@ const topModel = computed(() => {
   const models = props.summary?.models
   if (!models?.length) return '—'
   const name = models[0].model
-  // Shorten model name for display
   return name.replace('claude-', '').replace(/-\d{8}$/, '')
 })
 
@@ -41,102 +40,120 @@ const cards = computed(() => [
     label: 'Total Tokens',
     value: fmtTokens(totalTokens.value),
     sub: 'all time',
-    color: '#6366f1',
+    tag: 'SUM',
   },
   {
     label: 'Total Cost',
     value: fmtCost(props.summary?.totals?.total_cost || 0),
-    sub: 'estimated USD',
-    color: '#10b981',
+    sub: 'estimated',
+    tag: 'USD',
   },
   {
     label: 'Output Tokens',
     value: fmtTokens(props.summary?.totals?.output_tokens || 0),
     sub: 'generated',
-    color: '#f59e0b',
+    tag: 'OUT',
   },
   {
     label: 'Top Model',
     value: topModel.value,
     sub: 'by cost',
-    color: '#8b5cf6',
+    tag: 'MDL',
   },
 ])
 </script>
 
 <template>
-  <div class="stat-cards">
-    <div v-for="card in cards" :key="card.label" class="stat-card">
-      <div class="stat-accent" :style="{ background: card.color }" />
-      <div class="stat-body">
-        <div class="stat-label">
-          {{ card.label }}
-        </div>
-        <div class="stat-value">
-          {{ card.value }}
-        </div>
-        <div class="stat-sub">
-          {{ card.sub }}
-        </div>
+  <div class="stat-row">
+    <div
+      v-for="(card, i) in cards"
+      :key="card.label"
+      class="stat"
+      :style="{ animationDelay: i * 80 + 'ms' }"
+    >
+      <div class="stat-top">
+        <span class="stat-tag">{{ card.tag }}</span>
+        <span class="stat-label">{{ card.label }}</span>
+      </div>
+      <div class="stat-value">
+        {{ card.value }}
+      </div>
+      <div class="stat-sub">
+        {{ card.sub }}
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.stat-cards {
+.stat-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
-
-.stat-card {
-  background: var(--surface);
+  gap: 1px;
+  background: var(--border);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+}
+
+.stat {
+  background: var(--surface);
+  padding: 20px 24px;
+  animation: slideInNum 0.4s ease-out both;
+}
+
+.stat-top {
   display: flex;
-  overflow: hidden;
-  box-shadow: var(--shadow);
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
-.stat-accent {
-  width: 4px;
-  flex-shrink: 0;
-}
-
-.stat-body {
-  padding: 16px 20px;
+.stat-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--gold);
+  background: var(--surface-2);
+  padding: 2px 6px;
+  border: 1px solid var(--gold-dim);
+  line-height: 1.4;
 }
 
 .stat-label {
+  font-family: var(--font-body);
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--text-dim);
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 6px;
+  letter-spacing: 0.8px;
 }
 
 .stat-value {
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.1;
-  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 300;
+  color: var(--cream);
+  line-height: 1;
+  margin-bottom: 6px;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-sub {
+  font-family: var(--font-body);
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--text-dim);
+  font-weight: 300;
 }
 
 @media (max-width: 900px) {
-  .stat-cards {
+  .stat-row {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 480px) {
-  .stat-cards {
+  .stat-row {
     grid-template-columns: 1fr;
   }
 }

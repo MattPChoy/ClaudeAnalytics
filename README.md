@@ -32,13 +32,13 @@ Then open **http://localhost:5173** in your browser.
 
 ## Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start Vite dev server + Express API (with HMR) |
-| `npm run build` | Build frontend for production |
-| `npm start` | Serve production build on port 3000 |
-| `npm run lint` | Run ESLint with auto-fix |
-| `npm run format` | Run Prettier |
+| Command          | Description                                    |
+| ---------------- | ---------------------------------------------- |
+| `npm run dev`    | Start Vite dev server + Express API (with HMR) |
+| `npm run build`  | Build frontend for production                  |
+| `npm start`      | Serve production build on port 3000            |
+| `npm run lint`   | Run ESLint with auto-fix                       |
+| `npm run format` | Run Prettier                                   |
 
 ## How it works
 
@@ -46,11 +46,11 @@ The Express server (`server.js`) reads all `*.jsonl` files under `~/.claude/proj
 
 ### Pricing
 
-| Model | Input | Output | Cache Write | Cache Read |
-|---|---|---|---|---|
-| claude-opus-4-6 | $15/MTok | $75/MTok | $18.75/MTok | $1.50/MTok |
-| claude-sonnet-4-6 | $3/MTok | $15/MTok | $3.75/MTok | $0.30/MTok |
-| claude-haiku-4-5 | $0.80/MTok | $4/MTok | $1/MTok | $0.08/MTok |
+| Model             | Input      | Output   | Cache Write | Cache Read |
+| ----------------- | ---------- | -------- | ----------- | ---------- |
+| claude-opus-4-6   | $15/MTok   | $75/MTok | $18.75/MTok | $1.50/MTok |
+| claude-sonnet-4-6 | $3/MTok    | $15/MTok | $3.75/MTok  | $0.30/MTok |
+| claude-haiku-4-5  | $0.80/MTok | $4/MTok  | $1/MTok     | $0.08/MTok |
 
 Unknown models fall back to Sonnet rates.
 

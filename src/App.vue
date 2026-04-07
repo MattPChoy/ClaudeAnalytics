@@ -35,48 +35,69 @@ onMounted(async () => {
 <template>
   <div class="app">
     <header class="header">
-      <div class="header-left">
-        <div class="logo">
-          <span class="logo-icon">◈</span>
-          <span class="logo-text">Claude Analytics</span>
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-text">
+            <h1 class="brand-name">Claude Analytics</h1>
+            <span class="brand-sub">Token usage &amp; cost dashboard</span>
+          </div>
         </div>
+        <div class="header-rule" />
       </div>
     </header>
 
     <main class="main">
-      <div v-if="loading" class="state-msg">Loading data from ~/.claude…</div>
-      <div v-else-if="error" class="state-msg error">Error: {{ error }}</div>
+      <div v-if="loading" class="state-msg">
+        <span class="state-dots">...</span> Loading data
+      </div>
+      <div v-else-if="error" class="state-msg state-error">
+        {{ error }}
+      </div>
       <template v-else>
         <StatCards :summary="summary" />
 
-        <section class="card full-width">
-          <h2 class="card-title">Usage Over Time</h2>
+        <section class="panel panel-hero">
+          <div class="panel-header">
+            <h2 class="panel-title">Usage Over Time</h2>
+          </div>
           <UsageOverTime />
         </section>
 
-        <div class="two-col">
-          <section class="card">
-            <h2 class="card-title">Token Breakdown</h2>
+        <div class="grid-2">
+          <section class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Token Breakdown</h2>
+            </div>
             <TokenBreakdown :summary="summary" />
           </section>
-          <section class="card">
-            <h2 class="card-title">Model Breakdown</h2>
+          <section class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Model Breakdown</h2>
+            </div>
             <ModelBreakdown :summary="summary" />
           </section>
         </div>
 
-        <div class="two-col">
-          <section class="card">
-            <h2 class="card-title">Cost by Project</h2>
+        <div class="grid-2">
+          <section class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Cost by Project</h2>
+            </div>
             <CostByProject :projects="projects" />
           </section>
-          <section class="card">
-            <h2 class="card-title">Tool Usage</h2>
+          <section class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Tool Usage</h2>
+            </div>
             <ToolUsage />
           </section>
         </div>
       </template>
     </main>
+
+    <footer class="footer">
+      <span class="footer-text">~/.claude</span>
+    </footer>
   </div>
 </template>
 
@@ -88,93 +109,143 @@ onMounted(async () => {
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 24px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  padding: 32px 40px 0;
+  animation: fadeIn 0.6s ease-out;
 }
 
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.logo-icon {
-  font-size: 20px;
-  color: var(--accent);
-}
-
-.logo-text {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-  color: var(--text);
-}
-
-
-.main {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  max-width: 1400px;
+.header-inner {
+  max-width: 1440px;
   margin: 0 auto;
   width: 100%;
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px 24px;
-  box-shadow: var(--shadow);
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
 }
 
-.card-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 16px;
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--cream);
+  letter-spacing: -0.2px;
+  line-height: 1.2;
 }
 
-.full-width {
+.brand-sub {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-dim);
+  font-weight: 300;
+  letter-spacing: 0.3px;
+}
+
+.header-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--gold-dim) 0%,
+    var(--border) 40%,
+    transparent 100%
+  );
+}
+
+.main {
+  padding: 28px 40px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1440px;
+  margin: 0 auto;
   width: 100%;
 }
 
-.two-col {
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 24px 28px;
+  animation: fadeUp 0.5s ease-out both;
+}
+
+.panel:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.panel:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.panel:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.panel-hero {
+  border-left: 2px solid var(--gold-dim);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--cream);
+  letter-spacing: 0.2px;
+}
+
+.grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 24px;
 }
 
 .state-msg {
   text-align: center;
-  color: var(--text-muted);
-  padding: 60px 0;
-  font-size: 16px;
+  color: var(--text-dim);
+  padding: 80px 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 1px;
 }
 
-.state-msg.error {
-  color: var(--danger);
+.state-dots {
+  animation: fadeIn 1s ease-in-out infinite alternate;
 }
 
-@media (max-width: 768px) {
-  .two-col {
+.state-error {
+  color: var(--rose);
+}
+
+.footer {
+  margin-top: auto;
+  padding: 24px 40px;
+  text-align: center;
+}
+
+.footer-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+@media (max-width: 900px) {
+  .grid-2 {
     grid-template-columns: 1fr;
   }
 
-  .header {
-    flex-direction: column;
-    gap: 12px;
-    align-items: flex-start;
+  .header,
+  .main {
+    padding-left: 20px;
+    padding-right: 20px;
   }
 }
 </style>
