@@ -92,7 +92,10 @@ const chartOptions = {
 
 <template>
   <div class="chart-wrap">
-    <Doughnut :data="chartData" :options="chartOptions" />
+    <Doughnut
+      :data="chartData"
+      :options="chartOptions"
+    />
   </div>
 </template>
 

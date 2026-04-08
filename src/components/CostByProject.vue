@@ -91,9 +91,21 @@ const chartHeight = computed(() => Math.max(200, top.value.length * 34))
 </script>
 
 <template>
-  <div v-if="!projects.length" class="empty">No project data found.</div>
-  <div v-else class="chart-wrap" :style="{ height: chartHeight + 'px' }">
-    <Bar :data="chartData" :options="chartOptions" />
+  <div
+    v-if="!projects.length"
+    class="empty"
+  >
+    No project data found.
+  </div>
+  <div
+    v-else
+    class="chart-wrap"
+    :style="{ height: chartHeight + 'px' }"
+  >
+    <Bar
+      :data="chartData"
+      :options="chartOptions"
+    />
   </div>
 </template>
 

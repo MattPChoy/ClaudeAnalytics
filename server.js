@@ -199,10 +199,21 @@ app.get('/api/stats', async (req, res) => {
   }
 })
 
+// ── Shared time filter ───────────────────────────────────────────────────────
+function filterByTimespan(entries, timespan) {
+  const spanMs = TIMESPAN_MS[timespan]
+  if (!spanMs) return entries
+  const cutoff = Date.now() - spanMs
+  return entries.filter((e) => e._ts >= cutoff)
+}
+
 // ── API: summary totals + model breakdown ────────────────────────────────────
 app.get('/api/summary', async (req, res) => {
   try {
-    const entries = await getAllEntries()
+    const all = await getAllEntries()
+    const entries = req.query.timespan
+      ? filterByTimespan(all, req.query.timespan)
+      : all
     const totals = {
       input_tokens: 0,
       output_tokens: 0,
@@ -250,7 +261,10 @@ app.get('/api/summary', async (req, res) => {
 // ── API: cost per project ────────────────────────────────────────────────────
 app.get('/api/projects', async (req, res) => {
   try {
-    const entries = await getAllEntries()
+    const all = await getAllEntries()
+    const entries = req.query.timespan
+      ? filterByTimespan(all, req.query.timespan)
+      : all
     const projects = {}
 
     for (const e of entries) {
@@ -284,7 +298,10 @@ app.get('/api/projects', async (req, res) => {
 // ── API: tool use counts ─────────────────────────────────────────────────────
 app.get('/api/tools', async (req, res) => {
   try {
-    const entries = await getAllEntries()
+    const all = await getAllEntries()
+    const entries = req.query.timespan
+      ? filterByTimespan(all, req.query.timespan)
+      : all
     const tools = {}
 
     for (const e of entries) {

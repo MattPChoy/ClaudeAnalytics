@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import { Bar } from 'vue-chartjs'
 import {
   Chart as ChartJS,
@@ -12,22 +12,16 @@ import {
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend)
 
-const tools = ref([])
-const loading = ref(true)
-
-onMounted(async () => {
-  try {
-    const res = await fetch('/api/tools')
-    tools.value = await res.json()
-  } finally {
-    loading.value = false
-  }
+const props = defineProps({
+  tools: { type: Array, required: true },
 })
 
-const top = computed(() => tools.value.slice(0, 20))
+const top = computed(() => props.tools.slice(0, 20))
 
 const chartData = computed(() => ({
-  labels: top.value.map((t) => (t.name.length > 10 ? t.name.slice(0, 10) + '…' : t.name)),
+  labels: top.value.map((t) =>
+    t.name.length > 10 ? t.name.slice(0, 10) + '…' : t.name
+  ),
   datasets: [
     {
       label: 'Uses',
@@ -90,10 +84,21 @@ const chartHeight = computed(() => Math.max(200, top.value.length * 34))
 </script>
 
 <template>
-  <div v-if="loading" class="loading">...</div>
-  <div v-else-if="!tools.length" class="empty">No tool use data found.</div>
-  <div v-else class="chart-wrap" :style="{ height: chartHeight + 'px' }">
-    <Bar :data="chartData" :options="chartOptions" />
+  <div
+    v-if="!tools.length"
+    class="empty"
+  >
+    No tool use data found.
+  </div>
+  <div
+    v-else
+    class="chart-wrap"
+    :style="{ height: chartHeight + 'px' }"
+  >
+    <Bar
+      :data="chartData"
+      :options="chartOptions"
+    />
   </div>
 </template>
 
@@ -103,13 +108,11 @@ const chartHeight = computed(() => Math.max(200, top.value.length * 34))
   width: 100%;
 }
 
-.loading,
 .empty {
   text-align: center;
   color: var(--text-dim);
   padding: 24px 0;
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 4px;
 }
 </style>
